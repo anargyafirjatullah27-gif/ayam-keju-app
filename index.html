@@ -1,0 +1,2541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ayam Keju App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-yellow: #FFD700;
+            --dark-yellow: #FBC02D;
+            --cheese-orange: #FFA000;
+            --dark-text: #333;
+            --white: #ffffff;
+            --gray-bg: #f4f4f4;
+            --ovo-purple: #7B1FA2;
+            --dana-blue: #1976D2;
+            --shopeepay-orange: #FF5722;
+            --qris-green: #00A859;
+            --success-green: #4CAF50;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--gray-bg); color: var(--dark-text); overflow-x: hidden; touch-action: pan-y; }
+
+        /* UI Helpers */
+        .btn-yellow { background: var(--primary-yellow); padding: 12px; border-radius: 12px; font-weight: bold; text-align: center; border: none; width: 100%; cursor: pointer; display: block; text-decoration: none; color: inherit; }
+        .card { background: white; padding: 15px; border-radius: 15px; margin: 10px 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+
+        /* Header & Pages */
+        #main-app { display: none; padding-bottom: 100px; }
+        .header-bar { background: var(--primary-yellow); padding: 15px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; }
+        .page { display: none; animation: fadeIn 0.3s; }
+        .page.active { display: block; }
+        
+        /* Logo di header */
+        .logo-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-img {
+            height: 30px;
+            width: auto;
+        }
+
+        /* Bar Sapaan User */
+        .user-greeting-bar {
+            background: linear-gradient(135deg, var(--primary-yellow), var(--cheese-orange));
+            padding: 15px;
+            margin: 10px 15px;
+            border-radius: 15px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .greeting-text h2 {
+            font-size: 1.2rem;
+            margin-bottom: 5px;
+        }
+        
+        .greeting-text p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        
+        .notification-badge {
+            background: #ff4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+        
+        .notification-icon {
+            position: relative;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* SLIDER - Diperbarui untuk Swipe */
+        .slider-container { width: 100%; overflow: hidden; position: relative; background: #fff; padding: 10px 0; touch-action: pan-y; }
+        .slider-track { display: flex; transition: transform 0.5s ease-out; }
+        .slide { min-width: 100%; padding: 0 15px; user-select: none; }
+        .slide-content { 
+            height: 140px; 
+            border-radius: 15px; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            color: white; 
+            font-weight: bold; 
+            font-size: 1.2rem; 
+            pointer-events: none; 
+            overflow: hidden;
+            position: relative;
+        }
+        .slide-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+        }
+        .slide-content img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1;
+        }
+        .slide-text {
+            position: relative;
+            z-index: 1;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.7);
+        }
+        .dots-container { display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+        .dot { width: 10px; height: 10px; background: #ccc; border-radius: 50%; transition: 0.3s; }
+        .dot.active { background: var(--cheese-orange); width: 12px; height: 12px; }
+
+        /* Shortcut & Promo */
+        .order-shortcuts { display: flex; gap: 10px; padding: 15px; justify-content: space-between; }
+        .order-nav-box { flex: 1; background: var(--primary-yellow); padding: 10px 5px; border-radius: 12px; text-align: center; font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+        .order-nav-box i { display: block; font-size: 1.2rem; margin-bottom: 5px; }
+        .promo-squares { display: flex; gap: 15px; padding: 0 15px; margin-top: 10px; }
+        .square-bar { flex: 1; aspect-ratio: 1/1; background: white; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0; font-size: 0.8rem; font-weight: 600; cursor: pointer; border: 2px solid var(--primary-yellow); overflow: hidden; position: relative; }
+        
+        /* Gaya Baru untuk Gambar Promo */
+        .square-bar img { width: 100%; height: 70%; object-fit: cover; }
+        .square-bar span { padding: 5px; font-size: 11px; }
+
+        /* Menu Grid */
+        .menu-container { height: 55vh; overflow-y: auto; }
+        .menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 15px; }
+        .menu-item { background: white; border-radius: 15px; padding: 12px; text-align: center; border: 1px solid #eee; display: flex; flex-direction: column; justify-content: space-between; }
+        
+        /* Gaya Baru untuk Gambar Menu */
+        .menu-img-container { width: 100%; height: 100px; border-radius: 10px; margin-bottom: 8px; overflow: hidden; background: #f9f9f9; }
+        .menu-img-container img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .price { color: var(--cheese-orange); font-weight: bold; }
+
+        /* Nav Bottom */
+        .nav-bottom { position: fixed; bottom: 0; width: 100%; background: white; display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 1000; }
+        .nav-item { text-align: center; font-size: 10px; color: #888; flex: 1; cursor: pointer; }
+        .nav-item.active { color: var(--cheese-orange); }
+        .nav-item i { font-size: 20px; display: block; }
+
+        /* Overlay */
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; }
+        .popup-box { background: white; padding: 20px; border-radius: 20px; text-align: center; width: 85%; max-width: 400px; position: relative; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Gaya baru untuk halaman Order sesuai gambar */
+        .order-header {
+            background: linear-gradient(135deg, var(--primary-yellow), var(--cheese-orange));
+            padding: 25px 15px;
+            text-align: center;
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        .order-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+        
+        .order-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .order-history-title {
+            padding: 15px 15px 5px;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .order-history-empty {
+            text-align: center;
+            padding: 30px 15px;
+            color: #888;
+            font-size: 0.9rem;
+        }
+        
+        .order-history-empty i {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: #ddd;
+            display: block;
+        }
+        
+        .order-history-item {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            margin: 10px 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 4px solid var(--primary-yellow);
+        }
+        
+        .order-history-date {
+            font-size: 0.8rem;
+            color: #888;
+            margin-bottom: 5px;
+        }
+        
+        .order-history-items {
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        
+        .order-history-total {
+            font-weight: bold;
+            color: var(--cheese-orange);
+            text-align: right;
+        }
+        
+        /* Gaya untuk kupon */
+        .coupon-item {
+            background: linear-gradient(135deg, #ffd700, #ffa000);
+            padding: 15px;
+            margin: 10px 15px;
+            border-radius: 15px;
+            color: white;
+            text-align: center;
+            border: 2px dashed white;
+            position: relative;
+        }
+        
+        .coupon-percent {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .coupon-desc {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .coupon-code {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-family: monospace;
+            margin-top: 10px;
+            display: inline-block;
+        }
+        
+        .coupon-expiry {
+            font-size: 0.8rem;
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+        
+        .coupon-badge {
+            background: #ff4444;
+            color: white;
+            border-radius: 20px;
+            padding: 2px 10px;
+            font-size: 0.7rem;
+            position: absolute;
+            top: -8px;
+            right: 10px;
+        }
+        
+        /* Form Input */
+        .form-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 1rem;
+        }
+        
+        .form-select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            font-size: 1rem;
+            background-color: white;
+        }
+        
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            margin-top: 5px;
+        }
+        
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .pin-input-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .pin-input {
+            width: 50px;
+            height: 50px;
+            text-align: center;
+            font-size: 1.5rem;
+            border-radius: 10px;
+            border: 2px solid #ddd;
+            background: #f9f9f9;
+        }
+        
+        .pin-input:focus {
+            border-color: var(--primary-yellow);
+            outline: none;
+        }
+        
+        /* STYLE TAMBAHAN UNTUK FITUR BARU */
+        
+        /* Tombol metode pembayaran */
+        .payment-method-btn {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 12px;
+            border: none;
+            font-weight: bold;
+            color: white;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .payment-method-btn:hover {
+            transform: scale(1.02);
+        }
+        
+        .payment-method-btn.ovo {
+            background: var(--ovo-purple);
+        }
+        
+        .payment-method-btn.dana {
+            background: var(--dana-blue);
+        }
+        
+        .payment-method-btn.shopeepay {
+            background: var(--shopeepay-orange);
+        }
+        
+        .payment-method-btn.qris {
+            background: var(--qris-green);
+        }
+        
+        /* Tombol tutup di pojok kanan */
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #888;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        
+        .close-btn:hover {
+            background: #f5f5f5;
+        }
+        
+        /* Container untuk tombol pembayaran */
+        .payment-buttons-container {
+            margin: 20px 0;
+        }
+        
+        /* STYLE BARU UNTUK REWARDS/MENU TUKAR POIN */
+        
+        /* Grid untuk menu yang bisa ditukar dengan poin */
+        .reward-menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 15px;
+        }
+        
+        .reward-menu-item {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: transform 0.2s;
+            border: 2px solid var(--primary-yellow);
+        }
+        
+        .reward-menu-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .reward-menu-img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+        
+        .reward-menu-info {
+            padding: 10px;
+        }
+        
+        .reward-menu-name {
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+        }
+        
+        .reward-menu-points {
+            color: var(--cheese-orange);
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .reward-menu-points i {
+            margin-right: 5px;
+        }
+        
+        /* Overlay detail menu untuk redeem */
+        .reward-detail-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .reward-detail-box {
+            background: white;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            overflow: hidden;
+        }
+        
+        .reward-detail-img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+        }
+        
+        .reward-detail-content {
+            padding: 20px;
+        }
+        
+        .reward-detail-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .reward-detail-desc {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .reward-detail-points {
+            background: var(--primary-yellow);
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .reward-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-redeem {
+            flex: 2;
+            background: var(--success-green);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        .btn-cancel {
+            flex: 1;
+            background: #eee;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        /* Style untuk voucher yang sudah diredeem */
+        .redeemed-reward-item {
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            padding: 15px;
+            margin: 10px 15px;
+            border-radius: 15px;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            position: relative;
+        }
+        
+        .redeemed-reward-icon {
+            font-size: 2rem;
+            color: white;
+        }
+        
+        .redeemed-reward-info {
+            flex: 1;
+        }
+        
+        .redeemed-reward-name {
+            font-weight: bold;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        
+        .redeemed-reward-date {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+        
+        .redeemed-badge {
+            background: white;
+            color: var(--success-green);
+            padding: 3px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        
+        /* Style untuk tab navigasi di halaman rewards */
+        .rewards-tabs {
+            display: flex;
+            background: white;
+            margin: 0 15px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .rewards-tab {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .rewards-tab.active {
+            color: var(--cheese-orange);
+            border-bottom: 3px solid var(--cheese-orange);
+        }
+        
+        .rewards-content {
+            display: none;
+        }
+        
+        .rewards-content.active {
+            display: block;
+        }
+        
+        /* Style untuk halaman Birthday Party */
+        .birthday-header {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .back-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-right: 10px;
+            color: var(--cheese-orange);
+        }
+        
+        .birthday-content {
+            text-align: center;
+            padding: 30px 20px;
+        }
+        
+        .birthday-title {
+            font-size: 2rem;
+            color: var(--cheese-orange);
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .birthday-price {
+            font-size: 1.5rem;
+            color: #333;
+            background: var(--primary-yellow);
+            display: inline-block;
+            padding: 10px 30px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .birthday-description {
+            color: #666;
+            line-height: 1.6;
+            max-width: 600px;
+            margin: 0 auto 30px;
+        }
+        
+        /* Style untuk QR Code */
+        .qrcode-container {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .qrcode-img {
+            max-width: 250px;
+            height: auto;
+            margin: 20px auto;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 10px;
+            background: white;
+        }
+        
+        /* Style untuk invoice/pembayaran */
+        .invoice-container {
+            background: white;
+            margin: 15px;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .invoice-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-yellow);
+        }
+        
+        .invoice-status {
+            background: var(--success-green);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        
+        .invoice-details {
+            margin: 20px 0;
+        }
+        
+        .invoice-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .invoice-row.total {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--cheese-orange);
+            border-top: 2px solid #eee;
+            margin-top: 10px;
+        }
+        
+        .invoice-footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        /* Style untuk notifikasi rincian pemesanan */
+        .order-summary {
+            text-align: left;
+            margin: 20px 0;
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .order-summary-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--cheese-orange);
+            text-align: center;
+        }
+        
+        .order-summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .order-summary-total {
+            font-weight: bold;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #eee;
+            color: var(--cheese-orange);
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        /* Style untuk invoice detail */
+        .invoice-items-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        .invoice-items-table th {
+            background: #f9f9f9;
+            padding: 10px;
+            text-align: left;
+            font-weight: bold;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .invoice-items-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .invoice-items-table tr:last-child td {
+            border-bottom: 2px solid #eee;
+        }
+        
+        .invoice-item-qty {
+            text-align: center;
+            width: 50px;
+        }
+        
+        .invoice-item-price {
+            text-align: right;
+            width: 100px;
+        }
+        
+        .invoice-total-section {
+            background: #fff8e1;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid var(--cheese-orange);
+        }
+        
+        .invoice-total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            font-size: 1.1rem;
+        }
+        
+        .invoice-grand-total {
+            font-weight: bold;
+            color: var(--cheese-orange);
+            font-size: 1.3rem;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid #eee;
+        }
+        
+        .invoice-method-info {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+        
+        .invoice-method-row {
+            display: flex;
+            margin-bottom: 8px;
+        }
+        
+        .invoice-method-label {
+            font-weight: bold;
+            min-width: 160px;
+            color: #555;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Overlay popup umum -->
+    <div id="popup-overlay" class="overlay"><div class="popup-box"><p id="popup-message"></p><button class="btn-yellow" onclick="closePopup()" style="margin-top:10px">Oke</button></div></div>
+    
+    <!-- Overlay promo -->
+    <div id="promo-new-user-overlay" class="overlay"><div class="popup-box"><i class="fas fa-gift" style="font-size:40px; color:orange"></i><h3>Diskon Pengguna Baru</h3><p style="margin:15px 0">Cobain order menu ayam keju favoritmu dan dapatkan promo yang menarik!</p><button class="btn-yellow" onclick="closeAndGoToMenu('promo-new-user-overlay')">PESAN SEKARANG</button><button class="btn-yellow" onclick="closeOverlay('promo-new-user-overlay')" style="background:#eee; margin-top:5px">Tutup</button></div></div>
+    <div id="promo-fire-wings-overlay" class="overlay"><div class="popup-box"><i class="fas fa-fire" style="font-size:40px; color:red"></i><h3>Combo Fire Wings</h3><p style="margin:15px 0">Dua combo fire wings mulai dari Rp 30.000 kamu sudah mendapatkan 2 fire wings!</p><button class="btn-yellow" onclick="closeAndGoToMenu('promo-fire-wings-overlay')">PESAN SEKARANG</button><button class="btn-yellow" onclick="closeOverlay('promo-fire-wings-overlay')" style="background:#eee; margin-top:5px">Tutup</button></div></div>
+    
+    <!-- Overlay Edit Profil -->
+    <div id="edit-nama-overlay" class="overlay">
+        <div class="popup-box">
+            <button class="close-btn" onclick="closeOverlay('edit-nama-overlay')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3>Edit Profil</h3>
+            <div class="form-group">
+                <label class="form-label">Nama Lengkap</label>
+                <input type="text" id="new-name-input" class="form-input" placeholder="Masukkan nama lengkap">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Jenis Kelamin</label>
+                <div class="radio-group">
+                    <div class="radio-option">
+                        <input type="radio" id="male" name="gender" value="Laki-laki">
+                        <label for="male">Laki-laki</label>
+                    </div>
+                    <div class="radio-option">
+                        <input type="radio" id="female" name="gender" value="Perempuan">
+                        <label for="female">Perempuan</label>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Tanggal Lahir</label>
+                <input type="date" id="birthdate-input" class="form-input">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">No Handphone</label>
+                <input type="tel" id="phone-input" class="form-input" placeholder="08xxxxxxxxxx">
+            </div>
+            
+            <button class="btn-yellow" onclick="saveProfile()">Lanjutkan</button>
+        </div>
+    </div>
+    
+    <!-- Overlay Ganti PIN -->
+    <div id="edit-pass-overlay" class="overlay">
+        <div class="popup-box">
+            <button class="close-btn" onclick="closeOverlay('edit-pass-overlay')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3>Ganti PIN</h3>
+            <p style="margin-bottom:20px; color:#666;">PIN digunakan untuk membuka aplikasi</p>
+            
+            <div class="pin-input-container">
+                <input type="password" maxlength="1" class="pin-input" id="pin1" oninput="moveToNext(1)">
+                <input type="password" maxlength="1" class="pin-input" id="pin2" oninput="moveToNext(2)">
+                <input type="password" maxlength="1" class="pin-input" id="pin3" oninput="moveToNext(3)">
+                <input type="password" maxlength="1" class="pin-input" id="pin4" oninput="moveToNext(4)">
+            </div>
+            
+            <button class="btn-yellow" onclick="saveNewPin()">Simpan PIN Baru</button>
+        </div>
+    </div>
+    
+    <!-- Overlay Alamat Delivery dengan validasi -->
+    <div id="address-overlay" class="overlay">
+        <div class="popup-box">
+            <button class="close-btn" onclick="closeOverlay('address-overlay')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3>Alamat Delivery</h3>
+            <input type="text" id="user-address" placeholder="Masukkan alamat lengkap Anda" style="width:100%; padding:12px; margin:15px 0; border-radius:8px; border:1px solid #ddd">
+            <button class="btn-yellow" onclick="saveAddress()">Konfirmasi Alamat</button>
+        </div>
+    </div>
+    
+    <!-- Overlay Validasi Alamat Kosong -->
+    <div id="empty-address-overlay" class="overlay">
+        <div class="popup-box">
+            <button class="close-btn" onclick="closeOverlay('empty-address-overlay')">
+                <i class="fas fa-times"></i>
+            </button>
+            <i class="fas fa-exclamation-triangle" style="font-size:40px; color:#ff9800; margin-bottom:15px;"></i>
+            <h3>Alamat Belum Diisi</h3>
+            <p style="margin:15px 0;">Mohon masukkan alamat Anda terlebih dahulu sebelum melanjutkan.</p>
+            <button class="btn-yellow" onclick="closeOverlay('empty-address-overlay')">OK</button>
+        </div>
+    </div>
+    
+    <!-- Overlay Notifikasi -->
+    <div id="notification-overlay" class="overlay">
+        <div class="popup-box">
+            <button class="close-btn" onclick="closeOverlay('notification-overlay')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3>Notifikasi</h3>
+            <div id="notification-list" style="max-height: 300px; overflow-y: auto; margin: 15px 0;">
+                <!-- Notifikasi akan dimasukkan di sini -->
+                <div class="notification-item" style="padding: 10px; border-bottom: 1px solid #eee; text-align: left;">
+                    <strong>Promo Spesial!</strong>
+                    <p style="font-size: 0.9rem; margin-top: 5px;">Diskon 20% untuk pembelian pertama kamu!</p>
+                    <small style="color: #888;">Hari ini</small>
+                </div>
+                <div class="notification-item" style="padding: 10px; border-bottom: 1px solid #eee; text-align: left;">
+                    <strong>Kupon Baru!</strong>
+                    <p style="font-size: 0.9rem; margin-top: 5px;">Kamu mendapatkan kupon diskon 15% untuk pembelian selanjutnya!</p>
+                    <small style="color: #888;">Kemarin</small>
+                </div>
+            </div>
+            <button class="btn-yellow" onclick="closeOverlay('notification-overlay')">Tutup</button>
+        </div>
+    </div>
+    
+    <!-- OVERLAY BARU: Popup notifikasi belum memilih menu -->
+    <div id="no-menu-overlay" class="overlay">
+        <div class="popup-box">
+            <button class="close-btn" onclick="closeOverlay('no-menu-overlay')">
+                <i class="fas fa-times"></i>
+            </button>
+            <i class="fas fa-shopping-cart" style="font-size:40px; color:#ff9800; margin-bottom:15px;"></i>
+            <h3>Belum Memilih Menu</h3>
+            <p style="margin:15px 0;">Anda belum memilih menu apapun. Silakan pilih menu terlebih dahulu sebelum melanjutkan pemesanan.</p>
+            <button class="btn-yellow" onclick="closeOverlay('no-menu-overlay')">OK</button>
+        </div>
+    </div>
+    
+    <!-- OVERLAY BARU: Popup pemilihan metode pembayaran -->
+    <div id="payment-method-overlay" class="overlay">
+        <div class="popup-box">
+            <button class="close-btn" onclick="closeOverlay('payment-method-overlay')">
+                <i class="fas fa-times"></i>
+            </button>
+            <i class="fas fa-credit-card" style="font-size:40px; color:#4CAF50; margin-bottom:15px;"></i>
+            <h3>Pilih Metode Pembayaran</h3>
+            <p style="margin:15px 0; color:#666;">Pilih metode pembayaran yang ingin Anda gunakan:</p>
+            
+            <div class="payment-buttons-container">
+                <button class="payment-method-btn ovo" onclick="selectPaymentMethod('OVO')">
+                    <i class="fas fa-wallet"></i> OVO
+                </button>
+                
+                <button class="payment-method-btn dana" onclick="selectPaymentMethod('DANA')">
+                    <i class="fas fa-money-bill-wave"></i> DANA
+                </button>
+                
+                <button class="payment-method-btn shopeepay" onclick="selectPaymentMethod('SHOPEEPAY')">
+                    <i class="fas fa-bolt"></i> ShopeePay
+                </button>
+                
+                <button class="payment-method-btn qris" onclick="selectPaymentMethod('QRIS')">
+                    <i class="fas fa-qrcode"></i> QRIS
+                </button>
+            </div>
+            
+            <p style="font-size:0.9rem; color:#888; margin-top:15px;">Pembayaran akan diproses setelah Anda memilih metode</p>
+        </div>
+    </div>
+    
+    <!-- OVERLAY BARU: QRIS Overlay -->
+    <div id="qris-overlay" class="overlay">
+        <div class="popup-box">
+            <button class="close-btn" onclick="closeOverlay('qris-overlay')">
+                <i class="fas fa-times"></i>
+            </button>
+            <h3>Pembayaran QRIS</h3>
+            <p style="margin:15px 0; color:#666;">Scan QR code berikut untuk melakukan pembayaran:</p>
+            
+            <div class="qrcode-container">
+                <!-- QR Code akan ditampilkan di sini -->
+                <img id="qris-qrcode" class="qrcode-img" src="" alt="QR Code Pembayaran">
+                <p style="font-size:0.9rem; color:#888; margin-top:10px;">Scan QR code dengan aplikasi e-wallet atau mobile banking Anda</p>
+            </div>
+            
+            <button class="btn-yellow" onclick="completeQRISPayment()" style="margin-top:20px">Pembayaran Selesai</button>
+        </div>
+    </div>
+    
+    <!-- OVERLAY BARU: Detail menu untuk redeem -->
+    <div id="reward-detail-overlay" class="reward-detail-overlay">
+        <div class="reward-detail-box">
+            <img id="reward-detail-img" class="reward-detail-img" src="" alt="Menu Reward">
+            <div class="reward-detail-content">
+                <div class="reward-detail-title" id="reward-detail-title"></div>
+                <div class="reward-detail-desc" id="reward-detail-desc"></div>
+                <div class="reward-detail-points" id="reward-detail-points"></div>
+                <div class="reward-buttons">
+                    <button class="btn-redeem" onclick="redeemReward()">TUKAR DENGAN POIN</button>
+                    <button class="btn-cancel" onclick="closeOverlay('reward-detail-overlay')">Batal</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- OVERLAY BARU: Notifikasi rincian pemesanan -->
+    <div id="order-summary-overlay" class="overlay">
+        <div class="popup-box">
+            <button class="close-btn" onclick="closeOverlay('order-summary-overlay')">
+                <i class="fas fa-times"></i>
+            </button>
+            <i class="fas fa-receipt" style="font-size:40px; color:#4CAF50; margin-bottom:15px;"></i>
+            <h3>Rincian Pemesanan</h3>
+            <p style="margin:10px 0; color:#666;">Berikut adalah rincian pemesanan Anda:</p>
+            
+            <div id="order-summary-details" class="order-summary">
+                <!-- Rincian pemesanan akan ditampilkan di sini -->
+            </div>
+            
+            <div style="margin-top:20px;">
+                <button class="btn-yellow" onclick="showInvoice()" style="background:var(--cheese-orange); color:white">Lihat Struk Lengkap</button>
+                <button class="btn-yellow" onclick="closeOverlay('order-summary-overlay')" style="background:#eee; margin-top:10px">Tutup</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- HALAMAN LOGIN -->
+    <div id="login-page">
+        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; background: linear-gradient(135deg, var(--primary-yellow), var(--cheese-orange)); padding: 20px;">
+            <div style="background: white; padding: 30px; border-radius: 20px; width: 100%; max-width: 350px; text-align: center;">
+                <!-- Logo Ayam Keju - GANTI DENGAN LINK YANG DIBERIKAN -->
+                <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 20px;">
+                    <img src="https://png.pngtree.com/png-vector/20220408/ourmid/pngtree-rooster-mascot-logo-with-crossed-hands-png-image_4533441.png" alt="Ayam Keju Logo" style="height: 80px; width: auto;">
+                </div>
+                <h1 style="color: var(--cheese-orange); margin-bottom: 20px;">Ayam Keju</h1>
+                
+                <!-- Form Login -->
+                <div id="login-form-container">
+                    <h3 style="margin-bottom:20px; color:#333;">Login</h3>
+                    <input type="text" id="login-username" placeholder="Username" style="width:100%; padding:12px; margin:10px 0; border:1px solid #ddd; border-radius:8px">
+                    <input type="password" id="login-password" placeholder="Password" style="width:100%; padding:12px; margin:10px 0; border:1px solid #ddd; border-radius:8px">
+                    <button class="btn-yellow" onclick="handleLogin()" style="margin-top:20px">MASUK</button>
+                    <p style="margin-top:15px; font-size:0.9rem; color:#666;">Belum punya akun? <a href="#" onclick="showRegisterForm()" style="color:var(--cheese-orange);">Daftar disini</a></p>
+                </div>
+                
+                <!-- Form Registrasi (tersembunyi) -->
+                <div id="register-form-container" style="display:none;">
+                    <h3 style="margin-bottom:20px; color:#333;">Daftar Akun Baru</h3>
+                    <input type="text" id="register-username" placeholder="Username" style="width:100%; padding:12px; margin:10px 0; border:1px solid #ddd; border-radius:8px">
+                    <input type="password" id="register-password" placeholder="Password" style="width:100%; padding:12px; margin:10px 0; border:1px solid #ddd; border-radius:8px">
+                    <input type="password" id="register-confirm-password" placeholder="Konfirmasi Password" style="width:100%; padding:12px; margin:10px 0; border:1px solid #ddd; border-radius:8px">
+                    <button class="btn-yellow" onclick="handleRegister()" style="margin-top:20px">DAFTAR</button>
+                    <p style="margin-top:15px; font-size:0.9rem; color:#666;">Sudah punya akun? <a href="#" onclick="showLoginForm()" style="color:var(--cheese-orange);">Login disini</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APLIKASI UTAMA -->
+    <div id="main-app">
+        <!-- Header dengan Logo -->
+        <div class="header-bar">
+            <div class="logo-header">
+                <!-- Logo Ayam Keju - GANTI DENGAN LINK YANG DIBERIKAN -->
+                <img src="https://png.pngtree.com/png-vector/20220408/ourmid/pngtree-rooster-mascot-logo-with-crossed-hands-png-image_4533441.png" alt="Ayam Keju Logo" style="height: 30px; width: auto;">
+                <div style="font-weight:700">Ayam Keju App</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:12px">
+                <div style="background:white; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:bold" onclick="switchPage('rewards')">
+                    <i class="fas fa-coins" style="color:#FFD700"></i> <span id="current-poin-val">2450</span>
+                </div>
+                <i class="fas fa-envelope"></i>
+            </div>
+        </div>
+
+        <!-- HALAMAN BERANDA -->
+        <div id="beranda" class="page active">
+            <!-- Bar Sapaan User dengan Notifikasi -->
+            <div class="user-greeting-bar">
+                <div class="greeting-text">
+                    <h2>Halo, <span id="display-user">inyong</span>!</h2>
+                    <p>Ada menu spesial untukmu hari ini!</p>
+                </div>
+                <div class="notification-icon" onclick="openOverlay('notification-overlay')">
+                    <i class="fas fa-envelope" style="color: white;"></i>
+                    <div class="notification-badge" id="notification-count">2</div>
+                </div>
+            </div>
+
+            <!-- Slider Promo dengan Gambar -->
+            <div class="slider-container" id="slider-container">
+                <div class="slider-track" id="track">
+                    <!-- Slide 1: PROMO NEW YEAR -->
+                    <div class="slide">
+                        <div class="slide-content">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS2fDTTKNHFSiJo5Ix9Cc8NRF8K6_yOOKVPdg&s" alt="New Year Promotion">
+                            <div class="slide-text">PROMO NEW YEAR</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Slide 2: DISKON 50% COMBO -->
+                    <div class="slide">
+                        <div class="slide-content">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT1bTGGnEV5VIycnIjbCK_P6-nUyd-SHOe8XQ&s" alt="Diskon 50% Combo">
+                            <div class="slide-text">DISKON 50% COMBO</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Slide 3: FREE DELIVERY -->
+                    <div class="slide">
+                        <div class="slide-content">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRO9Vl7ShLejKavLcS0Ik-o22M7Bg_MwGBRw&s" alt="free delivery">
+                            <div class="slide-text">FREE DELIVERY</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Slide 4: CASHBACK SHOPEEPAY -->
+                    <div class="slide">
+                        <div class="slide-content">
+                            <img src="https://foto.kontan.co.id/wU80ed8KKQuB7eZj8PmVDmku8-g=/smart/filters:format(webp)/2023/12/28/730548602p.jpg" alt="Cashback ShopeePay">
+                            <div class="slide-text">CASHBACK SHOPEEPAY</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Slide 5: PAKET MABAR MURAH -->
+                    <div class="slide">
+                        <div class="slide-content">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSwjIsWjRNSyOPgKEUXmN91N669ujpLW9ngsA&s" alt="Paket Mabar Murah">
+                            <div class="slide-text">PAKET MABAR MURAH</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Slide 6: BUY 2 GET 1 FREE -->
+                    <div class="slide">
+                        <div class="slide-content">
+                            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQV9UIxr4f-qJQp1BlveYazQQyxHv-gymVwZg&s" alt="Buy 2 Get 1 Free">
+                            <div class="slide-text">BUY 2 GET 1 FREE</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Slide 7: MEMBER SPECIAL -->
+                    <div class="slide">
+                        <div class="slide-content">
+                            <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" alt="Member Special">
+                            <div class="slide-text">MEMBER SPECIAL</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="dots-container" id="dots-container"></div>
+            </div>
+
+            <!-- Tombol Dine In, Take Away, Delivery -->
+            <div style="background:var(--primary-yellow); padding:15px; display:flex; justify-content:space-around; margin:10px 0">
+                <div class="nav-item" style="color:#000" onclick="showMenu('Dine In')"><i class="fas fa-utensils"></i>Dine In</div>
+                <div class="nav-item" style="color:#000" onclick="showMenu('Take Away')"><i class="fas fa-briefcase"></i>Take Away</div>
+                <div class="nav-item" style="color:#000" onclick="handleDeliveryClick()"><i class="fas fa-motorcycle"></i>Delivery</div>
+            </div>
+
+            <!-- Tombol Birthday Party dan Big Order -->
+            <div style="display:flex; gap:10px; padding:0 15px">
+                <div class="btn-yellow" style="flex:1" onclick="showBirthdayParty()">Birthday Party</div>
+                <div class="btn-yellow" style="flex:1" onclick="window.location.href='https://wa.me/6283878980019'">Big Order</div>
+            </div>
+
+            <!-- Pilihan Outlet -->
+            <div class="card">
+                <strong>Pilih Outlet Terdekat:</strong> 
+                <select id="outlet-select" style="width:100%; padding:10px; margin-top:10px; border-radius:8px; border:1px solid #ddd">
+                    <option value="">-- Pilih Outlet --</option>
+                    <option value="mangunjaya">Ayam Keju Mangunjaya</option>
+                    <option value="metropolitan">Ayam Keju Metropolitan Bekasi</option>
+                    <option value="golden">Ayam Keju Golden City</option>
+                    <option value="juanda">Ayam Keju Juanda Bekasi</option>
+                    <option value="grand">Ayam Keju Grand Wisata</option>
+                    <option value="sumarecon">Ayam Keju Kawasan Sumarecon</option>
+                </select>
+                <p id="selected-outlet" style="margin-top:10px; font-size:0.9rem; color:#666; display:none">
+                    <i class="fas fa-store" style="color:var(--cheese-orange); margin-right:5px"></i>
+                    <span id="outlet-name"></span>
+                </p>
+            </div>
+
+            <!-- Promo -->
+            <div class="promo-squares">
+                <div class="square-bar" onclick="openOverlay('promo-new-user-overlay')">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSIk3oCDwbh-PR9nf_fmwb3adZg894GcNQ0rw&s" alt="New User">
+                    <span>Diskon Pengguna Baru</span>
+                </div>
+                <div class="square-bar" onclick="openOverlay('promo-fire-wings-overlay')">
+                    <img src="https://richeesefactory.com/omni-media/thumb/product_photo/2024/12/13/p5e3ptdnchsseufnxs9nst_size_400.webp" alt="Fire Wings">
+                    <span>Paket 2 Combo Fire Wings</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN ORDER -->
+        <div id="order" class="page">
+            <!-- Header Order -->
+            <div class="order-header">
+                <h2>Yuk Cheesemate,</h2>
+                <p>Pesan Sekarang</p>
+            </div>
+            
+            <!-- Tombol Dine In, Takeaway, Delivery -->
+            <div class="order-shortcuts">
+                <div class="order-nav-box" onclick="showMenu('Dine In')">
+                    <i class="fas fa-utensils"></i>Dine In
+                </div>
+                <div class="order-nav-box" onclick="showMenu('Take Away')">
+                    <i class="fas fa-briefcase"></i>Take Away
+                </div>
+                <div class="order-nav-box" onclick="handleDeliveryClick()">
+                    <i class="fas fa-motorcycle"></i>Delivery
+                </div>
+            </div>
+            
+            <!-- Judul Riwayat Pesanan -->
+            <div class="order-history-title">Riwayat Pesanan</div>
+            
+            <!-- Kontainer riwayat pesanan -->
+            <div id="order-history-container">
+                <!-- Tampilan default jika belum ada pesanan -->
+                <div class="order-history-empty" id="empty-order-history">
+                    <i class="fas fa-shopping-cart"></i>
+                    <p>Belum ada riwayat pesanan</p>
+                    <p style="font-size: 0.8rem; margin-top: 10px;">Pesanan kamu bakal muncul di sini setelah kamu checkout!</p>
+                </div>
+                
+                <!-- Daftar riwayat pesanan akan ditampilkan di sini -->
+                <div id="order-history-list" style="display: none;"></div>
+            </div>
+        </div>
+
+        <!-- HALAMAN MENU -->
+        <div id="menu-page" class="page">
+            <div style="padding:15px"><i class="fas fa-arrow-left" onclick="switchPage('beranda')"></i> <span id="menu-title-text" style="font-weight:bold; margin-left:10px">Pesan Menu</span></div>
+            <div class="menu-container"><div class="menu-grid" id="menu-list"></div></div>
+            <div style="padding:15px"><button class="btn-yellow" style="background:var(--cheese-orange); color:white" onclick="goToPayment()">PESAN SEKARANG</button></div>
+        </div>
+
+        <!-- HALAMAN BIRTHDAY PARTY -->
+        <div id="birthday-party-page" class="page">
+            <div class="birthday-header">
+                <button class="back-btn" onclick="switchPage('beranda')">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <h3>Birthday Party</h3>
+            </div>
+            
+            <div class="birthday-content">
+                <div class="birthday-title">Birthday Party Package</div>
+                <div class="birthday-price">START FROM 800K / 50 PAX</div>
+                <div class="birthday-description">
+                    Rayakan hari spesial Anda dengan paket Birthday Party dari Ayam Keju! Paket lengkap termasuk makanan, minuman, dekorasi, dan hiburan untuk 50 orang. Tersedia juga tambahan kue ulang tahun dan souvenir.
+                </div>
+                <button class="btn-yellow" style="max-width: 200px; margin: 0 auto;" onclick="window.location.href='https://wa.me/6283878980019'">
+                    <i class="fab fa-whatsapp"></i> Hubungi Kami
+                </button>
+            </div>
+        </div>
+
+        <!-- HALAMAN REWARDS -->
+        <div id="rewards" class="page">
+            <h3 style="padding:15px">Penukaran Poin</h3>
+            
+            <!-- Tabs untuk navigasi rewards -->
+            <div class="rewards-tabs">
+                <div class="rewards-tab active" onclick="switchRewardTab('voucher')">Voucher</div>
+                <div class="rewards-tab" onclick="switchRewardTab('menu')">Tukar Menu</div>
+                <div class="rewards-tab" onclick="switchRewardTab('history')">Riwayat</div>
+            </div>
+            
+            <!-- Tab Voucher -->
+            <div id="voucher-tab" class="rewards-content active">
+                <div class="card" style="background:var(--primary-yellow); text-align:center">
+                    <p>Poin Anda:</p>
+                    <h2 id="poin-display">2450</h2>
+                </div>
+                <div class="card" style="display:flex; justify-content:space-between; align-items:center">
+                    <div>
+                        <strong>Diskon Rp 10.000</strong>
+                        <p><small>500 Poin</small></p>
+                    </div>
+                    <button class="btn-qty" style="width:auto; padding:5px 15px; border-radius:8px; border:none; background:var(--primary-yellow)" onclick="redeemVoucher(500, 'Diskon Rp 10.000')">Tukar</button>
+                </div>
+                <div class="card" style="display:flex; justify-content:space-between; align-items:center">
+                    <div>
+                        <strong>Diskon Rp 25.000</strong>
+                        <p><small>1200 Poin</small></p>
+                    </div>
+                    <button class="btn-qty" style="width:auto; padding:5px 15px; border-radius:8px; border:none; background:var(--primary-yellow)" onclick="redeemVoucher(1200, 'Diskon Rp 25.000')">Tukar</button>
+                </div>
+                <div class="card" style="display:flex; justify-content:space-between; align-items:center">
+                    <div>
+                        <strong>Diskon Rp 50.000</strong>
+                        <p><small>2000 Poin</small></p>
+                    </div>
+                    <button class="btn-qty" style="width:auto; padding:5px 15px; border-radius:8px; border:none; background:var(--primary-yellow)" onclick="redeemVoucher(2000, 'Diskon Rp 50.000')">Tukar</button>
+                </div>
+            </div>
+            
+            <!-- Tab Tukar Menu -->
+            <div id="menu-tab" class="rewards-content">
+                <div class="card" style="background:var(--primary-yellow); text-align:center; margin-bottom: 15px;">
+                    <p>Poin Anda:</p>
+                    <h2 id="poin-display-menu">2450</h2>
+                    <p style="font-size:0.9rem;">Tukar poin dengan menu favoritmu!</p>
+                </div>
+                
+                <!-- Grid Menu yang bisa ditukar -->
+                <div class="reward-menu-grid" id="reward-menu-list">
+                    <!-- Menu akan dimuat oleh JavaScript -->
+                </div>
+            </div>
+            
+            <!-- Tab Riwayat Redeem -->
+            <div id="history-tab" class="rewards-content">
+                <div class="card">
+                    <h4 style="margin-bottom: 15px;">Riwayat Penukaran Poin</h4>
+                    <div id="redeem-history-list">
+                        <!-- Riwayat redeem akan ditampilkan di sini -->
+                        <p style="text-align:center; color:#888; padding:20px" id="no-redeem-history">
+                            <i class="fas fa-history" style="font-size:40px; margin-bottom:10px; display:block; color:#ddd"></i>
+                            Belum ada riwayat penukaran poin
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HALAMAN PROFIL -->
+        <div id="profil" class="page">
+            <div class="card" style="text-align:center">
+                <h3 id="profile-name-display">user</h3>
+                <p id="profile-gender-display" style="color:#666; margin-top:5px;">-</p>
+                <p id="profile-phone-display" style="color:#666; margin-top:5px;">-</p>
+                <p id="profile-birthdate-display" style="color:#666; margin-top:5px;">-</p>
+                
+                <hr style="margin:15px 0; border:0; border-top:1px solid #eee">
+                <div class="btn-yellow" style="background:#f9f9f9; margin-bottom:8px; text-align:left" onclick="openOverlay('edit-nama-overlay')">
+                    <i class="fas fa-edit"></i> Edit Profil
+                </div>
+                <div class="btn-yellow" style="background:#f9f9f9; margin-bottom:8px; text-align:left" onclick="openOverlay('edit-pass-overlay')">
+                    <i class="fas fa-lock"></i> Ganti PIN
+                </div>
+                <a href="https://wa.me/6281219253608" class="btn-yellow" style="background:#f9f9f9; margin-bottom:8px; text-align:left">
+                    <i class="fab fa-whatsapp"></i> Hubungi Kami
+                </a>
+                <a href="https://instagram.com/nfl.hsym" class="btn-yellow" style="background:#f9f9f9; margin-bottom:20px; text-align:left">
+                    <i class="fab fa-instagram"></i> Ikuti Kami
+                </a>
+                <button class="btn-yellow" style="background:#ff4444; color:white; margin-top:20px" onclick="handleLogout()">KELUAR</button>
+            </div>
+        </div>
+
+        <!-- HALAMAN KUPON -->
+        <div id="cuppons" class="page">
+            <h3 style="padding:15px">Kuponku</h3>
+            <div id="coupon-display-list" class="card">
+                <p style="text-align:center; color:#888; padding:20px" id="no-coupons-message">
+                    <i class="fas fa-ticket-alt" style="font-size:40px; margin-bottom:10px; display:block; color:#ddd"></i>
+                    Belum ada kupon yang tersedia
+                </p>
+                <!-- Kupon akan ditampilkan di sini -->
+            </div>
+        </div>
+        
+        <!-- HALAMAN INVOICE -->
+        <div id="invoice-page" class="page">
+            <div style="padding:15px"><i class="fas fa-arrow-left" onclick="switchPage('order')"></i> <span style="font-weight:bold; margin-left:10px">Rincian Pembayaran</span></div>
+            
+            <div class="invoice-container" id="invoice-container">
+                <!-- Invoice akan diisi oleh JavaScript -->
+            </div>
+        </div>
+
+        <!-- NAVIGASI BAWAH -->
+        <div class="nav-bottom">
+            <div class="nav-item active" onclick="switchPage('beranda')"><i class="fas fa-home"></i>Beranda</div>
+            <div class="nav-item" onclick="switchPage('order')"><i class="fas fa-receipt"></i>Order</div>
+            <div class="nav-item" onclick="switchPage('rewards')"><i class="fas fa-gift"></i>Rewards</div>
+            <div class="nav-item" onclick="switchPage('cuppons')"><i class="fas fa-ticket-alt"></i>Cupons</div>
+            <div class="nav-item" onclick="switchPage('profil')"><i class="fas fa-user"></i>Profil</div>
+        </div>
+    </div>
+
+    <script>
+        // Data menu
+        const menus = [
+            { id: 1, name: "Paket Ayam Utuh", price: 85000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBg0T5rxi_JkXU-vRYY3LBFHSWKdC1KFkBqA&s", icon: "🍗" },
+            { id: 2, name: "Combo Mabar Fire Chicken", price: 125000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR8tYPezWHoBQLNiX2huOplFhro85klSV3-vQ&s", icon: "🔥" },
+            { id: 3, name: "Fire Chicken Whole Buy 2 Get 1", price: 170000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSehdrdSm_w9XmkYd0rywn--B1H2kGEeJUKug&s", icon: "🎁" },
+            { id: 4, name: "Mabar Crispy Buy 2 Get 1", price: 150000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR11Z-DKfzLvB1Qafx5FRijJSjpUR0ZWiNx-w&s", icon: "🍗" },
+            { id: 5, name: "Combo Fire Diavola Buy 3 Get 1", price: 110000, img: "https://static.promediateknologi.id/crop/0x0:0x0/750x500/webp/photo/p1/196/2025/12/26/diavola-2-3394429966.jpg", icon: "😈" },
+            { id: 6, name: "Combo 2 Fire Chicken Buy 3 Get 1", price: 135000, img: "https://images.unsplash.com/photo-1527477396000-e27163b481c2?w=400", icon: "🔥" },
+            { id: 7, name: "Combo Fire Diavola Chicken", price: 45000, img: "https://richeesefactory.com/omni-media/thumb/product_photo/2024/12/13/onxrwubvbjtb2scjr8puq5_size_400.webp", icon: "🌶️" },
+            { id: 8, name: "Fire Diavola Chicken", price: 35000, img: "https://static.promediateknologi.id/crop/0x0:0x0/750x500/webp/photo/p1/196/2024/03/25/richeese_factory-3416998646.jpg", icon: "🔥" },
+            { id: 9, name: "Fire Burger Chicken", price: 55000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRIJ35mEw8MdGU46Om_di2oqRWCyMCYxKuleA&s", icon: "✌️" },
+            { id: 10, name: "Snack Box", price: 25000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1gzMehcirEnkDWS1WZK6_RhDSEDzVq292VA&", icon: "🍟" },
+            { id: 11, name: "Combo 1 Richicken", price: 32000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCl0dKf46spLLicp85WHh0xV2VIVGgLsUNWg&s", icon: "🍗" },
+            { id: 12, name: "Combo 2 Richicken", price: 48000, img: "https://images.unsplash.com/photo-1562967914-608f82629710?w=400", icon: "🍗" },
+            { id: 13, name: "Combo Mabar Crispy Chicken", price: 115000, img: "https://images.unsplash.com/photo-1606755456206-b25206cde27e?w=400", icon: "🧺" },
+            { id: 14, name: "Combo Fire Chicken Whole", price: 95000, img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRBg0T5rxi_JkXU-vRYY3LBFHSWKdC1KFkBqA&s", icon: "🔥" },
+            { id: 15, name: "Combo Fire Drum Stick", price: 42000, img: "https://richeesefactory.com/omni-media/thumb/group_banner_photos/2024/4/16/gzcd9fdwtewpafyznijxca_size_menu_hero_webp.webp", icon: "🍗" }
+        ];
+
+        // Menu yang bisa ditukar dengan poin
+        const rewardMenus = [
+            { 
+                id: 101, 
+                name: "Combo 1 Richicken", 
+                points: 300,
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCl0dKf46spLLicp85WHh0xV2VIVGgLsUNWg&s",
+                description: "Combo 1 Richicken dengan minuman kesukaanmu. Cocok untuk makan siang yang hemat!",
+                type: "menu"
+            },
+            { 
+                id: 102, 
+                name: "Snack Box", 
+                points: 200,
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS1gzMehcirEnkDWS1WZK6_RhDSEDzVq292VA&",
+                description: "Snack box berisi camilan crispy yang gurih dan lezat. Perfect for snacking!",
+                type: "menu"
+            },
+            { 
+                id: 103, 
+                name: "Combo Fire Diavola Chicken", 
+                points: 400,
+                img: "https://richeesefactory.com/omni-media/thumb/product_photo/2024/12/13/onxrwubvbjtb2scjr8puq5_size_400.webp",
+                description: "Combo Fire Diavola Chicken dengan level pedas yang bisa kamu pilih.",
+                type: "menu"
+            },
+            { 
+                id: 104, 
+                name: "Combo Fire Drum Stick", 
+                points: 350,
+                img: "https://richeesefactory.com/omni-media/thumb/group_banner_photos/2024/4/16/gzcd9fdwtewpafyznijxca_size_menu_hero_webp.webp",
+                description: "Combo spesial drum stick dengan saus keju yang melimpah.",
+                type: "menu"
+            },
+            { 
+                id: 105, 
+                name: "Combo 2 Richicken", 
+                points: 450,
+                img: "https://images.unsplash.com/photo-1562967914-608f82629710?w=400",
+                description: "Combo 2 Richicken untuk porsi yang lebih besar. Cocok untuk berdua!",
+                type: "menu"
+            },
+            { 
+                id: 106, 
+                name: "Fire Burger Chicken", 
+                points: 500,
+                img: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRIJ35mEw8MdGU46Om_di2oqRWCyMCYxKuleA&s",
+                description: "Burger ayam dengan keju yang meleleh dan saus spesial.",
+                type: "menu"
+            }
+        ];
+
+        // Variabel global
+        let cart = {}; 
+        let userPoin = 2450; 
+        let currentMethod = "Dine In"; 
+        let currentAddress = "";
+        let orderHistory = [];
+        let coupons = [];
+        let selectedOutlet = "";
+        let selectedPaymentMethod = "";
+        let redeemHistory = [];
+        let selectedReward = null;
+        let currentUser = null;
+        
+        // Data pengguna (simulasi database di localStorage)
+        let users = JSON.parse(localStorage.getItem('ayamkeju_users')) || [
+            { username: "inyong", password: "123", pin: "1234", profile: { name: "inyong", gender: "", birthdate: "", phone: "" } }
+        ];
+        
+        // Data profil user
+        let userProfile = { name: "inyong", gender: "", birthdate: "", phone: "", pin: "1234" };
+        
+        // Array diskon untuk kupon
+        const discountOptions = [10, 15, 20, 50];
+        
+        // QR Code untuk pembayaran QRIS
+        const qrCodeImage = "https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=AYAMKEJU_" + Date.now();
+
+        // Fungsi untuk tampilkan form registrasi
+        function showRegisterForm() {
+            document.getElementById('login-form-container').style.display = 'none';
+            document.getElementById('register-form-container').style.display = 'block';
+        }
+        
+        // Fungsi untuk tampilkan form login
+        function showLoginForm() {
+            document.getElementById('register-form-container').style.display = 'none';
+            document.getElementById('login-form-container').style.display = 'block';
+        }
+        
+        // Fungsi untuk registrasi pengguna baru
+        function handleRegister() {
+            const username = document.getElementById('register-username').value.trim();
+            const password = document.getElementById('register-password').value;
+            const confirmPassword = document.getElementById('register-confirm-password').value;
+            
+            // Validasi
+            if (!username || !password) {
+                showPopup("Username dan password harus diisi!");
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showPopup("Password dan konfirmasi password tidak cocok!");
+                return;
+            }
+            
+            // Cek apakah username sudah ada
+            if (users.find(u => u.username === username)) {
+                showPopup("Username sudah digunakan! Silakan pilih username lain.");
+                return;
+            }
+            
+            // Buat user baru
+            const newUser = {
+                username: username,
+                password: password,
+                pin: "1234", // PIN default
+                profile: {
+                    name: username,
+                    gender: "",
+                    birthdate: "",
+                    phone: ""
+                }
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('ayamkeju_users', JSON.stringify(users));
+            
+            showPopup("Registrasi berhasil! Silakan login.");
+            showLoginForm();
+            
+            // Reset form
+            document.getElementById('register-username').value = '';
+            document.getElementById('register-password').value = '';
+            document.getElementById('register-confirm-password').value = '';
+        }
+        
+        // Fungsi untuk login
+        function handleLogin() {
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                userProfile = user.profile;
+                userProfile.pin = user.pin;
+                
+                document.getElementById('login-page').style.display = 'none';
+                document.getElementById('main-app').style.display = 'block';
+                
+                // Inisialisasi aplikasi
+                renderMenus(); 
+                initSlider();
+                loadOrderHistory();
+                updateNotificationCount();
+                loadUserProfile();
+                loadRewardMenus();
+                loadRedeemHistory();
+                
+                // Event listener untuk pilihan outlet
+                document.getElementById('outlet-select').addEventListener('change', function() {
+                    selectedOutlet = this.value;
+                    const outletName = this.options[this.selectedIndex].text;
+                    
+                    if (selectedOutlet) {
+                        document.getElementById('selected-outlet').style.display = 'block';
+                        document.getElementById('outlet-name').textContent = outletName;
+                    } else {
+                        document.getElementById('selected-outlet').style.display = 'none';
+                    }
+                });
+                
+                // Reset form login
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+                
+            } else {
+                showPopup("Username atau password salah!");
+            }
+        }
+        
+        // Fungsi untuk logout
+        function handleLogout() {
+            currentUser = null;
+            document.getElementById('main-app').style.display = 'none';
+            document.getElementById('login-page').style.display = 'block';
+            showLoginForm();
+        }
+        
+        // Fungsi untuk load profil user
+        function loadUserProfile() {
+            document.getElementById('display-user').textContent = userProfile.name;
+            document.getElementById('profile-name-display').textContent = userProfile.name;
+            document.getElementById('profile-gender-display').textContent = userProfile.gender || '-';
+            document.getElementById('profile-phone-display').textContent = userProfile.phone || '-';
+            document.getElementById('profile-birthdate-display').textContent = userProfile.birthdate ? 
+                new Date(userProfile.birthdate).toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'long',
+                    year: 'numeric'
+                }) : '-';
+        }
+        
+        // Fungsi untuk save profil
+        function saveProfile() { 
+            const name = document.getElementById('new-name-input').value.trim();
+            const gender = document.querySelector('input[name="gender"]:checked');
+            const birthdate = document.getElementById('birthdate-input').value;
+            const phone = document.getElementById('phone-input').value.trim();
+            
+            if (!name) {
+                showPopup("Mohon masukkan nama lengkap!");
+                return;
+            }
+            
+            userProfile.name = name;
+            userProfile.gender = gender ? gender.value : "";
+            userProfile.birthdate = birthdate;
+            userProfile.phone = phone;
+            
+            // Update user di localStorage
+            if (currentUser) {
+                currentUser.profile = userProfile;
+                const userIndex = users.findIndex(u => u.username === currentUser.username);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                    localStorage.setItem('ayamkeju_users', JSON.stringify(users));
+                }
+            }
+            
+            loadUserProfile();
+            closeOverlay('edit-nama-overlay');
+            showPopup("Profil berhasil diperbarui!");
+        }
+        
+        // Fungsi untuk save PIN baru
+        function saveNewPin() {
+            const pin1 = document.getElementById('pin1').value;
+            const pin2 = document.getElementById('pin2').value;
+            const pin3 = document.getElementById('pin3').value;
+            const pin4 = document.getElementById('pin4').value;
+            
+            const newPin = pin1 + pin2 + pin3 + pin4;
+            
+            if (newPin.length !== 4) {
+                showPopup("PIN harus terdiri dari 4 digit!");
+                return;
+            }
+            
+            userProfile.pin = newPin;
+            
+            // Update user di localStorage
+            if (currentUser) {
+                currentUser.pin = newPin;
+                const userIndex = users.findIndex(u => u.username === currentUser.username);
+                if (userIndex !== -1) {
+                    users[userIndex] = currentUser;
+                    localStorage.setItem('ayamkeju_users', JSON.stringify(users));
+                }
+            }
+            
+            closeOverlay('edit-pass-overlay');
+            showPopup("PIN berhasil diperbarui!");
+            resetPinInputs();
+        }
+        
+        // Fungsi untuk reset input PIN
+        function resetPinInputs() {
+            for (let i = 1; i <= 4; i++) {
+                document.getElementById('pin' + i).value = '';
+            }
+        }
+        
+        // Fungsi untuk berpindah ke input PIN berikutnya
+        function moveToNext(current) {
+            const input = document.getElementById('pin' + current);
+            if (input.value.length === 1 && current < 4) {
+                document.getElementById('pin' + (current + 1)).focus();
+            }
+        }
+
+        // Fungsi untuk pindah halaman
+        function switchPage(id) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.innerText.toLowerCase().includes(id)));
+            
+            // Aksi khusus berdasarkan halaman
+            if (id === 'order') {
+                loadOrderHistory();
+            } else if (id === 'cuppons') {
+                loadCoupons();
+            } else if (id === 'profil') {
+                loadUserProfile();
+            } else if (id === 'rewards') {
+                updatePoinDisplay();
+                loadRedeemHistory();
+            }
+        }
+        
+        // Fungsi untuk menampilkan halaman Birthday Party
+        function showBirthdayParty() {
+            switchPage('birthday-party-page');
+        }
+        
+        // FUNGSI BARU: Beralih tab di halaman rewards
+        function switchRewardTab(tabName) {
+            // Update tab aktif
+            document.querySelectorAll('.rewards-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Update konten aktif
+            document.querySelectorAll('.rewards-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // Aktifkan tab yang dipilih
+            document.querySelector(`.rewards-tab:nth-child(${tabName === 'voucher' ? 1 : tabName === 'menu' ? 2 : 3})`).classList.add('active');
+            document.getElementById(`${tabName}-tab`).classList.add('active');
+        }
+
+        // FITUR BARU: LOGIKA SLIDER DENGAN SWIPE & AUTO
+        function initSlider() {
+            const track = document.getElementById('track');
+            const container = document.getElementById('slider-container');
+            const dotsCont = document.getElementById('dots-container');
+            const slides = document.querySelectorAll('.slide');
+            let idx = 0;
+            let startX = 0;
+            let currentTranslate = 0;
+            let prevTranslate = 0;
+            let isDragging = false;
+            let autoPlayTimer;
+
+            // Render Dots
+            dotsCont.innerHTML = "";
+            slides.forEach((_, i) => {
+                let d = document.createElement('div');
+                d.className = 'dot' + (i === 0 ? ' active' : '');
+                dotsCont.appendChild(d);
+            });
+
+            function updateSlider() {
+                track.style.transition = "transform 0.5s ease-out";
+                track.style.transform = `translateX(-${idx * 100}%)`;
+                document.querySelectorAll('.dot').forEach((d, i) => d.classList.toggle('active', i === idx));
+                prevTranslate = -idx * container.offsetWidth;
+            }
+
+            function startAutoPlay() {
+                autoPlayTimer = setInterval(() => {
+                    idx = (idx + 1) % slides.length;
+                    updateSlider();
+                }, 4000);
+            }
+
+            function stopAutoPlay() { clearInterval(autoPlayTimer); }
+
+            // Event Listeners for Touch
+            container.addEventListener('touchstart', (e) => {
+                stopAutoPlay();
+                startX = e.touches[0].clientX;
+                isDragging = true;
+                track.style.transition = "none";
+            });
+
+            container.addEventListener('touchmove', (e) => {
+                if (!isDragging) return;
+                const currentX = e.touches[0].clientX;
+                const diff = currentX - startX;
+                currentTranslate = prevTranslate + diff;
+                track.style.transform = `translateX(${currentTranslate}px)`;
+            });
+
+            container.addEventListener('touchend', (e) => {
+                isDragging = false;
+                const endX = e.changedTouches[0].clientX;
+                const diff = endX - startX;
+
+                if (Math.abs(diff) > 50) { // Threshold swipe
+                    if (diff > 0 && idx > 0) idx--;
+                    else if (diff < 0 && idx < slides.length - 1) idx++;
+                }
+                updateSlider();
+                startAutoPlay();
+            });
+
+            startAutoPlay();
+        }
+
+        // FUNGSI UMUM (PERTAHANKAN & UPDATE RENDER MENU)
+        function renderMenus() {
+            const list = document.getElementById('menu-list');
+            list.innerHTML = menus.map(m => { 
+                cart[m.id] = 0; 
+                return `
+                <div class="menu-item">
+                    <div>
+                        <div class="menu-img-container">
+                            <img src="${m.img}" alt="${m.name}">
+                        </div>
+                        <strong style="font-size: 0.85rem;">${m.name}</strong><br>
+                        <span class="price">Rp ${m.price.toLocaleString()}</span>
+                    </div>
+                    <div class="counter-btn" style="margin-top:8px">
+                        <button style="width:25px; border-radius:50%; border:none; background:var(--primary-yellow)" onclick="updQty(${m.id},-1)">-</button>
+                        <span id="q-${m.id}" style="margin:0 10px">0</span>
+                        <button style="width:25px; border-radius:50%; border:none; background:var(--primary-yellow)" onclick="updQty(${m.id},1)">+</button>
+                    </div>
+                </div>`; 
+            }).join('');
+        }
+        
+        function updQty(id, d) { 
+            cart[id] = Math.max(0, cart[id]+d); 
+            document.getElementById('q-'+id).innerText = cart[id]; 
+        }
+        
+        function showMenu(t) { 
+            currentMethod = t; 
+            document.getElementById('menu-title-text').innerText = "Menu " + t; 
+            switchPage('menu-page'); 
+        }
+        
+        // MODIFIKASI: Handle Delivery dengan validasi alamat
+        function handleDeliveryClick() { 
+            currentMethod = "Delivery"; 
+            
+            // Jika alamat sudah ada, langsung buka menu
+            if (currentAddress) {
+                showMenu('Delivery');
+            } else {
+                // Jika alamat belum ada, buka popup alamat
+                openOverlay('address-overlay');
+            }
+        }
+        
+        // MODIFIKASI: Validasi alamat sebelum menyimpan
+        function saveAddress() { 
+            const addressInput = document.getElementById('user-address');
+            const address = addressInput.value.trim();
+            
+            if (!address) {
+                // Jika alamat kosong, tampilkan popup peringatan
+                closeOverlay('address-overlay');
+                openOverlay('empty-address-overlay');
+            } else {
+                currentAddress = address; 
+                closeOverlay('address-overlay'); 
+                showMenu('Delivery');
+                showPopup("Alamat berhasil disimpan!");
+            }
+        }
+        
+        function closeAndGoToMenu(ov) { 
+            document.getElementById(ov).style.display = 'none'; 
+            switchPage('menu-page'); 
+        }
+        
+        function openOverlay(id) { 
+            document.getElementById(id).style.display = 'flex'; 
+        }
+        
+        function closeOverlay(id) { 
+            document.getElementById(id).style.display = 'none'; 
+        }
+        
+        function showPopup(m) { 
+            document.getElementById('popup-message').innerText = m; 
+            document.getElementById('popup-overlay').style.display = 'flex'; 
+        }
+        
+        function closePopup() { 
+            document.getElementById('popup-overlay').style.display = 'none'; 
+        }
+        
+        // FUNGSI BARU: Update display poin di semua tempat
+        function updatePoinDisplay() {
+            document.getElementById('poin-display').innerText = userPoin;
+            document.getElementById('poin-display-menu').innerText = userPoin;
+            document.getElementById('current-poin-val').innerText = userPoin;
+        }
+        
+        // FUNGSI BARU: Tukar voucher dengan poin
+        function redeemVoucher(points, voucherName) {
+            if(userPoin >= points) {
+                userPoin -= points;
+                updatePoinDisplay();
+                
+                // Tambahkan ke riwayat redeem
+                const redeemItem = {
+                    id: Date.now(),
+                    type: 'voucher',
+                    name: voucherName,
+                    points: points,
+                    date: new Date(),
+                    status: 'redeemed'
+                };
+                
+                redeemHistory.unshift(redeemItem);
+                
+                // Tambahkan notifikasi
+                addRedeemNotification(voucherName, 'voucher');
+                
+                showPopup(`Berhasil menukarkan ${points} poin untuk ${voucherName}!`);
+                loadRedeemHistory();
+                updateNotificationCount();
+            } else {
+                showPopup(`Poin tidak cukup! Anda membutuhkan ${points} poin.`);
+            }
+        }
+        
+        // FUNGSI BARU: Load menu yang bisa ditukar dengan poin
+        function loadRewardMenus() {
+            const rewardList = document.getElementById('reward-menu-list');
+            rewardList.innerHTML = rewardMenus.map(menu => {
+                return `
+                <div class="reward-menu-item" onclick="showRewardDetail(${menu.id})">
+                    <img src="${menu.img}" alt="${menu.name}" class="reward-menu-img">
+                    <div class="reward-menu-info">
+                        <div class="reward-menu-name">${menu.name}</div>
+                        <div class="reward-menu-points">
+                            <i class="fas fa-coins"></i> ${menu.points} Poin
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+        
+        // FUNGSI BARU: Tampilkan detail menu untuk redeem
+        function showRewardDetail(menuId) {
+            const menu = rewardMenus.find(m => m.id === menuId);
+            if (!menu) return;
+            
+            selectedReward = menu;
+            
+            document.getElementById('reward-detail-img').src = menu.img;
+            document.getElementById('reward-detail-title').textContent = menu.name;
+            document.getElementById('reward-detail-desc').textContent = menu.description;
+            document.getElementById('reward-detail-points').innerHTML = `<i class="fas fa-coins"></i> ${menu.points} Poin`;
+            
+            openOverlay('reward-detail-overlay');
+        }
+        
+        // FUNGSI BARU: Redeem menu dengan poin
+        function redeemReward() {
+            if (!selectedReward) return;
+            
+            if (userPoin >= selectedReward.points) {
+                userPoin -= selectedReward.points;
+                updatePoinDisplay();
+                
+                // Tambahkan ke riwayat redeem
+                const redeemItem = {
+                    id: selectedReward.id,
+                    type: 'menu',
+                    name: selectedReward.name,
+                    points: selectedReward.points,
+                    date: new Date(),
+                    status: 'redeemed'
+                };
+                
+                redeemHistory.unshift(redeemItem);
+                
+                // Tambahkan notifikasi
+                addRedeemNotification(selectedReward.name, 'menu');
+                
+                showPopup(`Berhasil menukarkan ${selectedReward.points} poin untuk ${selectedReward.name}!`);
+                closeOverlay('reward-detail-overlay');
+                loadRedeemHistory();
+                updateNotificationCount();
+                
+                selectedReward = null;
+            } else {
+                showPopup(`Poin tidak cukup! Anda membutuhkan ${selectedReward.points} poin.`);
+            }
+        }
+        
+        // FUNGSI BARU: Load riwayat penukaran poin
+        function loadRedeemHistory() {
+            const historyList = document.getElementById('redeem-history-list');
+            const noHistory = document.getElementById('no-redeem-history');
+            
+            if (redeemHistory.length === 0) {
+                historyList.innerHTML = '<p style="text-align:center; color:#888; padding:20px"><i class="fas fa-history" style="font-size:40px; margin-bottom:10px; display:block; color:#ddd"></i>Belum ada riwayat penukaran poin</p>';
+            } else {
+                let historyHTML = '';
+                
+                redeemHistory.forEach((item, index) => {
+                    const date = new Date(item.date).toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    
+                    historyHTML += `
+                    <div class="redeemed-reward-item">
+                        <div class="redeemed-reward-icon">
+                            <i class="${item.type === 'menu' ? 'fas fa-utensils' : 'fas fa-ticket-alt'}"></i>
+                        </div>
+                        <div class="redeemed-reward-info">
+                            <div class="redeemed-reward-name">${item.name}</div>
+                            <div class="redeemed-reward-date">${date}</div>
+                        </div>
+                        <div class="redeemed-badge">-${item.points} Poin</div>
+                    </div>`;
+                });
+                
+                historyList.innerHTML = historyHTML;
+            }
+        }
+        
+        // FUNGSI BARU: Tambahkan notifikasi redeem
+        function addRedeemNotification(itemName, type) {
+            const notificationList = document.getElementById('notification-list');
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            
+            const notification = document.createElement('div');
+            notification.className = 'notification-item';
+            notification.style.cssText = 'padding: 10px; border-bottom: 1px solid #eee; text-align: left;';
+            
+            notification.innerHTML = `
+                <strong>Penukaran Poin Berhasil!</strong>
+                <p style="font-size: 0.9rem; margin-top: 5px;">Anda berhasil menukarkan poin untuk ${type === 'menu' ? 'menu' : 'voucher'} "${itemName}"</p>
+                <small style="color: #888;">${timeString}</small>
+            `;
+            
+            // Tambahkan notifikasi di atas
+            notificationList.insertBefore(notification, notificationList.firstChild);
+            
+            // Update jumlah notifikasi
+            updateNotificationCount();
+        }
+        
+        // MODIFIKASI FUNGSI: loadOrderHistory untuk menampilkan detail item
+        function loadOrderHistory() {
+            const orderList = document.getElementById('order-history-list');
+            const emptyOrder = document.getElementById('empty-order-history');
+            
+            if (orderHistory.length === 0) {
+                orderList.style.display = 'none';
+                emptyOrder.style.display = 'block';
+            } else {
+                emptyOrder.style.display = 'none';
+                orderList.style.display = 'block';
+                
+                orderList.innerHTML = orderHistory.map((order, index) => {
+                    const orderDate = new Date(order.date).toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+                    
+                    // Buat daftar item dengan format yang lebih baik
+                    let itemsHTML = '';
+                    order.items.forEach((item, idx) => {
+                        itemsHTML += `
+                            <div style="display: flex; justify-content: space-between; padding: 3px 0; ${idx < order.items.length - 1 ? 'border-bottom: 1px solid #f0f0f0;' : ''}">
+                                <span>${item.name} (${item.quantity}x)</span>
+                                <span style="color: var(--cheese-orange);">Rp ${(item.price * item.quantity).toLocaleString()}</span>
+                            </div>`;
+                    });
+                    
+                    return `
+                    <div class="order-history-item">
+                        <div class="order-history-date">
+                            <i class="far fa-calendar-alt" style="margin-right: 5px;"></i>${orderDate}
+                        </div>
+                        <div style="margin: 10px 0;">
+                            <div style="font-size: 0.85rem; color: #666; margin-bottom: 5px;">
+                                <i class="fas fa-shopping-bag" style="margin-right: 5px;"></i>${order.method} 
+                                <span style="margin: 0 10px;">•</span>
+                                <i class="fas fa-credit-card" style="margin-right: 5px;"></i>${order.paymentMethod}
+                            </div>
+                        </div>
+                        <div class="order-history-items" style="background: #f9f9f9; padding: 10px; border-radius: 8px;">
+                            ${itemsHTML}
+                        </div>
+                        <div class="order-history-total">
+                            <i class="fas fa-receipt" style="margin-right: 5px;"></i>Total: Rp ${order.total.toLocaleString()}
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+        }
+        
+        // Fungsi untuk membuat kode kupon acak
+        function generateCouponCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = '';
+            for (let i = 0; i < 8; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return 'AK' + code;
+        }
+        
+        // Fungsi untuk mendapatkan kupon acak (probabilitas 1:3)
+        function getRandomCoupon() {
+            // Probabilitas 1:3 untuk mendapatkan kupon
+            if (Math.random() < 0.33) {
+                // Pilih diskon acak dari pilihan
+                const discount = discountOptions[Math.floor(Math.random() * discountOptions.length)];
+                const couponCode = generateCouponCode();
+                
+                // Buat tanggal kedaluwarsa (30 hari dari sekarang)
+                const expiryDate = new Date();
+                expiryDate.setDate(expiryDate.getDate() + 30);
+                
+                return {
+                    code: couponCode,
+                    discount: discount,
+                    expiryDate: expiryDate,
+                    used: false,
+                    dateEarned: new Date()
+                };
+            }
+            return null;
+        }
+        
+        // Fungsi untuk menampilkan kupon
+        function loadCoupons() {
+            const couponContainer = document.getElementById('coupon-display-list');
+            const noCouponMessage = document.getElementById('no-coupons-message');
+            
+            if (coupons.length === 0) {
+                noCouponMessage.style.display = 'block';
+                couponContainer.innerHTML = '<p style="text-align:center; color:#888; padding:20px"><i class="fas fa-ticket-alt" style="font-size:40px; margin-bottom:10px; display:block; color:#ddd"></i>Belum ada kupon yang tersedia</p>';
+            } else {
+                noCouponMessage.style.display = 'none';
+                
+                let couponsHTML = '';
+                coupons.forEach((coupon, index) => {
+                    const expiryDate = new Date(coupon.expiryDate).toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric'
+                    });
+                    
+                    couponsHTML += `
+                    <div class="coupon-item">
+                        <div class="coupon-badge">${coupon.used ? 'DIGUNAKAN' : 'AKTIF'}</div>
+                        <div class="coupon-percent">${coupon.discount}%</div>
+                        <div class="coupon-desc">Diskon untuk pembelian berikutnya</div>
+                        <div class="coupon-code">${coupon.code}</div>
+                        <div class="coupon-expiry">Berlaku hingga: ${expiryDate}</div>
+                    </div>`;
+                });
+                
+                couponContainer.innerHTML = couponsHTML;
+            }
+        }
+        
+        // FUNGSI BARU: Validasi apakah ada menu yang dipilih
+        function hasSelectedMenu() {
+            return Object.values(cart).some(v => v > 0);
+        }
+        
+        // FUNGSI BARU: Memilih metode pembayaran
+        function selectPaymentMethod(method) {
+            selectedPaymentMethod = method;
+            
+            if (method === 'QRIS') {
+                // Tampilkan QR Code
+                document.getElementById('qris-qrcode').src = qrCodeImage;
+                closeOverlay('payment-method-overlay');
+                openOverlay('qris-overlay');
+            } else {
+                closeOverlay('payment-method-overlay');
+                
+                // Tampilkan rincian pemesanan dalam notifikasi
+                showOrderSummary();
+            }
+        }
+        
+        // MODIFIKASI FUNGSI: showOrderSummary untuk menampilkan detail lengkap
+        function showOrderSummary() {
+            // Hitung total dan item yang dipesan
+            let total = 0;
+            let items = [];
+            
+            for (const menuId in cart) {
+                if (cart[menuId] > 0) {
+                    const menuItem = menus.find(m => m.id == menuId);
+                    if (menuItem) {
+                        items.push({
+                            id: menuItem.id,
+                            name: menuItem.name,
+                            price: menuItem.price,
+                            quantity: cart[menuId]
+                        });
+                        total += menuItem.price * cart[menuId];
+                    }
+                }
+            }
+            
+            if (items.length === 0) {
+                return;
+            }
+            
+            const orderSummaryContainer = document.getElementById('order-summary-details');
+            let summaryHTML = `
+                <div class="order-summary-title">Rincian Pesanan</div>
+                <div class="invoice-method-info">
+                    <div class="invoice-method-row">
+                        <span class="invoice-method-label">Metode Pembayaran:</span>
+                        <span>${selectedPaymentMethod}</span>
+                    </div>
+                    <div class="invoice-method-row">
+                        <span class="invoice-method-label">Metode Pesanan:</span>
+                        <span>${currentMethod}</span>
+                    </div>`;
+            
+            if (currentMethod === 'Delivery' && currentAddress) {
+                summaryHTML += `
+                    <div class="invoice-method-row">
+                        <span class="invoice-method-label">Alamat:</span>
+                        <span>${currentAddress}</span>
+                    </div>`;
+            }
+            
+            if (selectedOutlet) {
+                const outletName = document.getElementById('outlet-select').options[document.getElementById('outlet-select').selectedIndex].text;
+                summaryHTML += `
+                    <div class="invoice-method-row">
+                        <span class="invoice-method-label">Outlet:</span>
+                        <span>${outletName}</span>
+                    </div>`;
+            }
+            
+            summaryHTML += `</div>`;
+            
+            // Tabel item pesanan
+            summaryHTML += `
+                <table class="invoice-items-table">
+                    <thead>
+                        <tr>
+                            <th>Item</th>
+                            <th class="invoice-item-qty">Qty</th>
+                            <th class="invoice-item-price">Harga</th>
+                            <th class="invoice-item-price">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>`;
+            
+            items.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                summaryHTML += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td class="invoice-item-qty">${item.quantity}</td>
+                        <td class="invoice-item-price">Rp ${item.price.toLocaleString()}</td>
+                        <td class="invoice-item-price">Rp ${subtotal.toLocaleString()}</td>
+                    </tr>`;
+            });
+            
+            summaryHTML += `
+                    </tbody>
+                </table>
+                <div class="invoice-total-section">
+                    <div class="invoice-grand-total" style="display: flex; justify-content: space-between;">
+                        <span>TOTAL</span>
+                        <span>Rp ${total.toLocaleString()}</span>
+                    </div>
+                </div>`;
+            
+            orderSummaryContainer.innerHTML = summaryHTML;
+            
+            // Tampilkan overlay rincian pemesanan
+            openOverlay('order-summary-overlay');
+        }
+        
+        // FUNGSI BARU: Selesaikan pembayaran QRIS
+        function completeQRISPayment() {
+            closeOverlay('qris-overlay');
+            
+            // Tampilkan rincian pemesanan dalam notifikasi
+            showOrderSummary();
+        }
+        
+        // MODIFIKASI FUNGSI: showInvoice untuk menampilkan detail lengkap
+        function showInvoice() {
+            closeOverlay('order-summary-overlay');
+            
+            // Simpan pesanan ke riwayat
+            addToOrderHistory();
+            
+            // Hitung total dan item yang dipesan
+            let total = 0;
+            let items = [];
+            
+            for (const menuId in cart) {
+                if (cart[menuId] > 0) {
+                    const menuItem = menus.find(m => m.id == menuId);
+                    if (menuItem) {
+                        items.push({
+                            id: menuItem.id,
+                            name: menuItem.name,
+                            price: menuItem.price,
+                            quantity: cart[menuId]
+                        });
+                        total += menuItem.price * cart[menuId];
+                    }
+                }
+            }
+            
+            // Generate invoice
+            const invoiceContainer = document.getElementById('invoice-container');
+            const orderDate = new Date().toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+            
+            const orderNumber = 'AK-' + Date.now();
+            
+            let invoiceHTML = `
+                <div class="invoice-header">
+                    <h3>Struk Pembayaran</h3>
+                    <p style="color: #666; margin-top: 5px;">No. Pesanan: ${orderNumber}</p>
+                    <p style="color: #666; font-size: 0.9rem;">${orderDate}</p>
+                    <div class="invoice-status">LUNAS</div>
+                </div>
+                
+                <div class="invoice-method-info">
+                    <div class="invoice-method-row">
+                        <span class="invoice-method-label">Metode Pembayaran:</span>
+                        <span>${selectedPaymentMethod}</span>
+                    </div>
+                    <div class="invoice-method-row">
+                        <span class="invoice-method-label">Metode Pesanan:</span>
+                        <span>${currentMethod}</span>
+                    </div>`;
+            
+            if (currentMethod === 'Delivery' && currentAddress) {
+                invoiceHTML += `
+                    <div class="invoice-method-row">
+                        <span class="invoice-method-label">Alamat Pengiriman:</span>
+                        <span>${currentAddress}</span>
+                    </div>`;
+            }
+            
+            if (selectedOutlet) {
+                const outletName = document.getElementById('outlet-select').options[document.getElementById('outlet-select').selectedIndex].text;
+                invoiceHTML += `
+                    <div class="invoice-method-row">
+                        <span class="invoice-method-label">Outlet:</span>
+                        <span>${outletName}</span>
+                    </div>`;
+            }
+            
+            invoiceHTML += `</div>`;
+            
+            // Detail item pesanan
+            invoiceHTML += `
+                <div style="margin-top: 20px;">
+                    <h4 style="margin-bottom: 15px; color: var(--cheese-orange);">Detail Pesanan:</h4>
+                    <table class="invoice-items-table">
+                        <thead>
+                            <tr>
+                                <th>Item Menu</th>
+                                <th class="invoice-item-qty">Qty</th>
+                                <th class="invoice-item-price">Harga Satuan</th>
+                                <th class="invoice-item-price">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+            
+            items.forEach(item => {
+                const subtotal = item.price * item.quantity;
+                invoiceHTML += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td class="invoice-item-qty">${item.quantity}</td>
+                        <td class="invoice-item-price">Rp ${item.price.toLocaleString()}</td>
+                        <td class="invoice-item-price">Rp ${subtotal.toLocaleString()}</td>
+                    </tr>`;
+            });
+            
+            invoiceHTML += `
+                        </tbody>
+                    </table>
+                    
+                    <div class="invoice-total-section">
+                        <div class="invoice-total-row">
+                            <span>Jumlah Item:</span>
+                            <span>${items.reduce((sum, item) => sum + item.quantity, 0)} item</span>
+                        </div>
+                        <div class="invoice-grand-total">
+                            <span>TOTAL PEMBAYARAN</span>
+                            <span>Rp ${total.toLocaleString()}</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="invoice-footer">
+                    <p style="font-weight: bold; color: var(--cheese-orange);">Terima kasih telah berbelanja di Ayam Keju!</p>
+                    <p style="margin-top: 10px; font-size: 0.9rem;">Pesanan akan diproses segera. Simpan struk ini sebagai bukti pembayaran.</p>
+                    <p style="margin-top: 5px; font-size: 0.8rem; color: #888;">*Untuk pertanyaan atau keluhan, hubungi WhatsApp: 0812-1925-3608</p>
+                </div>`;
+            
+            invoiceContainer.innerHTML = invoiceHTML;
+            
+            // Pindah ke halaman invoice
+            switchPage('invoice-page');
+        }
+        
+        // MODIFIKASI: Fungsi goToPayment dengan validasi dan pemilihan metode pembayaran
+        function goToPayment() { 
+            // Validasi apakah ada menu yang dipilih
+            if (!hasSelectedMenu()) {
+                openOverlay('no-menu-overlay');
+                return;
+            }
+            
+            // Tampilkan popup pemilihan metode pembayaran
+            openOverlay('payment-method-overlay');
+        }
+        
+        // Fungsi untuk menambahkan pesanan ke riwayat (dipanggil saat checkout)
+        function addToOrderHistory() {
+            // Hitung total dan item yang dipesan
+            let total = 0;
+            let items = [];
+            
+            for (const menuId in cart) {
+                if (cart[menuId] > 0) {
+                    const menuItem = menus.find(m => m.id == menuId);
+                    if (menuItem) {
+                        items.push({
+                            id: menuItem.id,
+                            name: menuItem.name,
+                            price: menuItem.price,
+                            quantity: cart[menuId]
+                        });
+                        total += menuItem.price * cart[menuId];
+                    }
+                }
+            }
+            
+            if (items.length > 0 && total > 0) {
+                const newOrder = {
+                    date: new Date(),
+                    items: items,
+                    total: total,
+                    method: currentMethod,
+                    address: currentMethod === 'Delivery' ? currentAddress : '',
+                    outlet: selectedOutlet,
+                    paymentMethod: selectedPaymentMethod,
+                    status: 'completed'
+                };
+                
+                orderHistory.unshift(newOrder); // Tambahkan di awal array
+                loadOrderHistory(); // Perbarui tampilan
+                
+                // Coba dapatkan kupon acak (probabilitas 1:3)
+                const newCoupon = getRandomCoupon();
+                if (newCoupon) {
+                    coupons.push(newCoupon);
+                    showPopup(`Selamat! Kamu mendapatkan kupon diskon ${newCoupon.discount}%! Kode: ${newCoupon.code}`);
+                    updateNotificationCount();
+                }
+                
+                // Reset keranjang setelah checkout
+                for (const menuId in cart) {
+                    cart[menuId] = 0;
+                    document.getElementById('q-'+menuId).innerText = '0';
+                }
+                
+                // Reset metode pembayaran
+                selectedPaymentMethod = "";
+            }
+        }
+        
+        // Fungsi untuk memperbarui jumlah notifikasi
+        function updateNotificationCount() {
+            const totalNotifications = coupons.length + 1 + redeemHistory.length; // +1 untuk notifikasi default, + riwayat redeem
+            document.getElementById('notification-count').textContent = totalNotifications;
+        }
+    </script>
+</body>
+</html>
